@@ -20,10 +20,16 @@ export async function listarTransacciones(req: Request, res: Response) {
   try {
     const idBilletera = req.query.idBilletera ? Number(req.query.idBilletera) : undefined;
     const filtro = idBilletera ? { idBilletera } : undefined;
-    const transacciones = await transactionService.listTransactions(filtro, scopeUsuario(req));
+    const transacciones = await transactionService.listTransactions(
+      filtro,
+      scopeUsuario(req),
+      req.query,
+    );
     return res.status(200).json(transacciones);
   } catch (error: any) {
-    return res.status(500).json({ error: 'Error interno' });
+    const status = error.status || 500;
+    const mensaje = error.message || 'Error interno';
+    return res.status(status).json({ error: mensaje });
   }
 }
 

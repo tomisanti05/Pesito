@@ -13,7 +13,7 @@ function scopeUsuario(req: Request): number | undefined {
 
 export async function listarBoletas(req: Request, res: Response): Promise<void> {
   try {
-    const boletas = await boletaService.listarBoletas(scopeUsuario(req));
+    const boletas = await boletaService.listarBoletas(scopeUsuario(req), req.query);
     res.status(200).json(boletas);
   } catch (error: any) {
     responderError(res, error);

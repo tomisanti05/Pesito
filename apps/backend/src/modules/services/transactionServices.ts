@@ -1,9 +1,10 @@
 import { Decimal } from 'decimal.js';
-import type { Transaction as SequelizeTransaction } from 'sequelize';
+import { Op, type Transaction as SequelizeTransaction } from 'sequelize';
 import { Transaction } from '../models/transaction.js';
 import Billetera from '../models/billetera.js';
 import { aplicarMovimiento } from './billeteraService.js';
 import sequelize from '../../config/database.js';
+import { parsePagination } from '../../utils/pagination.js';
 
 interface RegistrarTransaccionDTO {
   idBilletera: number;
@@ -112,7 +113,21 @@ export async function registerTransaction(dto: RegistrarTransaccionDTO, idUsuari
   });
 }
 
-export async function listTransactions(filtro?: { idBilletera?: number }, idUsuario?: number) {
+const CAMPOS_ORDEN_TRANSACCION = [
+  'idTransaccion',
+  'idBilletera',
+  'monto',
+  'tipo',
+  'categoria',
+  'fecha',
+  'createdAt',
+] as const;
+
+export async function listTransactions(
+  filtro?: { idBilletera?: number },
+  idUsuario?: number,
+  query?: Record<string, unknown>,
+) {
   const where: Record<string, unknown> = {};
   if (filtro?.idBilletera) {
     where.idBilletera = filtro.idBilletera;
@@ -124,7 +139,43 @@ export async function listTransactions(filtro?: { idBilletera?: number }, idUsua
     });
     where.idBilletera = billeteras.map((b) => b.idBilletera);
   }
-  return await Transaction.findAll({ where, order: [['fecha', 'DESC']] });
+
+  // Sin page/limit en el query se mantiene el comportamiento anterior
+  // (array plano) para no romper consumidores existentes.
+  const conPaginado = query?.page !== undefined || query?.limit !== undefined;
+  if (!conPaginado) {
+    return await Transaction.findAll({ where, order: [['fecha', 'DESC']] });
+  }
+
+  const paginacion = parsePagination(
+    query ?? {},
+    CAMPOS_ORDEN_TRANSACCION,
+    'idTransaccion',
+  );
+
+  const whereFinal = paginacion.search
+    ? {
+        ...where,
+        [Op.or]: [
+          { categoria: { [Op.iLike]: `%${paginacion.search}%` } },
+          { descripcion: { [Op.iLike]: `%${paginacion.search}%` } },
+        ],
+      }
+    : where;
+
+  const { rows, count } = await Transaction.findAndCountAll({
+    where: whereFinal,
+    limit: paginacion.limit,
+    offset: paginacion.offset,
+    order: paginacion.order,
+  });
+
+  return {
+    data: rows,
+    total: count,
+    page: paginacion.page,
+    limit: paginacion.limit,
+  };
 }
 
 export async function getTransaction(id: number, idUsuario?: number) {
