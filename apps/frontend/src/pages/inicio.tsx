@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import './inicio.css';
 import { apiGet } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import GraficoTorta from '../components/GraficoTorta';
+import {
+  PALETA_GRAFICO,
+  agruparEgresosPorCategoria,
+  construirPorciones,
+} from '../utils/resumenGastos';
 import type {
   Billetera,
   ListaPaginada,
@@ -86,6 +92,24 @@ function Inicio() {
 
   const ahorroMes = ingresosMes - gastosMes;
 
+  // Seccion 7 de la consigna: grafico estadistico en el home con
+  // informacion relevante (distribucion del gasto del mes por categoria).
+  const graficoGastosMes = useMemo(() => {
+    const delMes = transacciones.filter((transaccion) => {
+      const [anio, mes] = transaccion.fecha.split('-').map(Number);
+      return anio === anioActual && mes === mesActual;
+    });
+    const porciones = construirPorciones(
+      agruparEgresosPorCategoria(delMes),
+      PALETA_GRAFICO,
+    );
+    return {
+      porciones,
+      total: porciones.reduce((acc, porcion) => acc + porcion.monto, 0),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transacciones]);
+
   const ultimosMovimientos = [...transacciones]
     .sort(
       (a, b) =>
@@ -138,6 +162,18 @@ function Inicio() {
               <p>{formatearMoneda(ahorroMes)}</p>
             </div>
           </div>
+
+          <section className="inicio-seccion">
+            <div className="inicio-seccion-titulo">
+              <h2>Distribución del gasto de {nombreMes}</h2>
+              <span className="inicio-seccion-nota">por categoría</span>
+            </div>
+            <GraficoTorta
+              porciones={graficoGastosMes.porciones}
+              total={graficoGastosMes.total}
+              vacio={`Sin gastos en ${nombreMes}. Cargá un egreso y vas a ver la distribución acá.`}
+            />
+          </section>
 
           <section className="inicio-seccion">
             <h2>Últimos movimientos</h2>
