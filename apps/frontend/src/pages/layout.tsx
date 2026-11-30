@@ -10,6 +10,7 @@ import {
   PanelLeftOpen,
   ReceiptText,
   Repeat2,
+  ShieldCheck,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -35,6 +36,13 @@ const enlaces: EnlaceSidebar[] = [
   { path: "/subscripciones", nombre: "Subscripciones", Icono: Repeat2 },
   { path: "/miCuenta", nombre: "Mi cuenta", Icono: CircleUserRound },
 ];
+
+// Solo visible para usuarios con rol admin.
+const enlaceAdmin: EnlaceSidebar = {
+  path: "/admin",
+  nombre: "Administración",
+  Icono: ShieldCheck,
+};
 
 function leerEstadoInicial(): boolean {
   try {
@@ -173,6 +181,20 @@ export default function Layout() {
               <span className="link-name">{nombre}</span>
             </NavLink>
           ))}
+          {usuario?.rol === "admin" && (
+            <NavLink
+              to={enlaceAdmin.path}
+              className={({ isActive }: { isActive: boolean }) =>
+                isActive ? "white" : "gray"
+              }
+              aria-label={enlaceAdmin.nombre}
+              title={abierta ? undefined : enlaceAdmin.nombre}
+              onClick={() => setMenuMovilAbierto(false)}
+            >
+              <enlaceAdmin.Icono className="link-icon" size={20} aria-hidden="true" />
+              <span className="link-name">{enlaceAdmin.nombre}</span>
+            </NavLink>
+          )}
         </nav>
         <button
           type="button"
