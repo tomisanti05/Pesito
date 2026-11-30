@@ -104,6 +104,18 @@
   color: var(--color-text-primary);
 }
 
+.inicio-seccion-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inicio-seccion-nota {
+  font-size: 0.78rem;
+  color: var(--color-icon-muted);
+}
+
 .inicio-fila {
   display: flex;
   align-items: center;
