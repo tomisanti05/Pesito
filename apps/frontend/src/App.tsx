@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/useAuth";
 import Footer from "./components/Footer.tsx";
+import AdminUsuarios from "./pages/admin-usuarios.tsx";
 import Facturacion from "./pages/facturacion.tsx";
 import Account from "./pages/account.tsx";
 import Layout from "./pages/layout.tsx";
@@ -33,45 +34,70 @@ function RutaProtegida({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+// Ruta que además exige rol admin: si no lo es, redirige a /inicio.
+function RutaAdmin({ children }: { children: React.ReactNode }) {
+  const { usuario, cargando } = useAuth();
+  const ubicacion = useLocation();
+
+  if (cargando) {
+    return <p className="estado-auth">Cargando tu sesión…</p>;
+  }
+
+  if (!usuario) {
+    return <Navigate to="/login" replace state={{ from: ubicacion.pathname }} />;
+  }
+
+  if (usuario.rol !== "admin") {
+    return <Navigate to="/inicio" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 function App() {
   const ubicacion = useLocation();
   const esRutaPublica = RUTAS_PUBLICAS.some(
     (ruta) => ubicacion.pathname === ruta || ubicacion.pathname.startsWith(`${ruta}/`),
   );
 
-  return (
-    <div className="contenedor">
-      {esRutaPublica ? (
+  // Las rutas públicas (login/registro/reset) se renderizan fuera del layout
+  // de la app para que queden centradas en su propio viewport.
+  if (esRutaPublica) {
+    return (
+      <div className="auth-viewport">
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
-      ) : (
-        <>
-          <Layout />
-          <div className="cuerpo">
-            <main className="main-content">
-              <Routes>
-                <Route path="/" element={<Navigate to="/inicio" replace />} />
+      </div>
+    );
+  }
 
-                <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
-                <Route path="/midinero" element={<RutaProtegida><MiDinero /></RutaProtegida>} />
-                <Route path="/transacciones" element={<RutaProtegida><Transacciones /></RutaProtegida>} />
-                <Route path="/calendario" element={<RutaProtegida><Calendario /></RutaProtegida>} />
-                <Route path="/facturacion" element={<RutaProtegida><Facturacion /></RutaProtegida>} />
-                <Route path="/tarjetas" element={<RutaProtegida><Tarjetas /></RutaProtegida>} />
-                <Route path="/subscripciones" element={<RutaProtegida><Subscripciones /></RutaProtegida>} />
-                <Route path="/miCuenta" element={<RutaProtegida><Account /></RutaProtegida>} />
+  return (
+    <div className="contenedor">
+      <Layout />
+      <div className="cuerpo">
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Navigate to="/inicio" replace />} />
 
-                <Route path="*" element={<h2>404 - Página no encontrada</h2>} />
-              </Routes>
-            </main>
-            <Footer />
-          </div>
-        </>
-      )}
+            <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
+            <Route path="/midinero" element={<RutaProtegida><MiDinero /></RutaProtegida>} />
+            <Route path="/transacciones" element={<RutaProtegida><Transacciones /></RutaProtegida>} />
+            <Route path="/calendario" element={<RutaProtegida><Calendario /></RutaProtegida>} />
+            <Route path="/facturacion" element={<RutaProtegida><Facturacion /></RutaProtegida>} />
+            <Route path="/tarjetas" element={<RutaProtegida><Tarjetas /></RutaProtegida>} />
+            <Route path="/subscripciones" element={<RutaProtegida><Subscripciones /></RutaProtegida>} />
+            <Route path="/miCuenta" element={<RutaProtegida><Account /></RutaProtegida>} />
+            <Route path="/admin" element={<RutaAdmin><AdminUsuarios /></RutaAdmin>} />
+
+            <Route path="*" element={<h2>404 - Página no encontrada</h2>} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

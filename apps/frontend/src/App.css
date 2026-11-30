@@ -36,6 +36,11 @@
   font-size: 0.95rem;
 }
 
+.auth-viewport {
+  width: 100%;
+  min-height: 100vh;
+}
+
 .app-footer {
   width: 100%;
   padding: 16px clamp(20px, 3vw, 40px);
