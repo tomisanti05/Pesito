@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/useAuth";
+import Footer from "./components/Footer.tsx";
 import Facturacion from "./pages/facturacion.tsx";
 import Account from "./pages/account.tsx";
 import Layout from "./pages/layout.tsx";
@@ -50,22 +51,25 @@ function App() {
       ) : (
         <>
           <Layout />
-          <main className="main-content">
-            <Routes>
-              <Route path="/" element={<Navigate to="/inicio" replace />} />
+          <div className="cuerpo">
+            <main className="main-content">
+              <Routes>
+                <Route path="/" element={<Navigate to="/inicio" replace />} />
 
-              <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
-              <Route path="/midinero" element={<RutaProtegida><MiDinero /></RutaProtegida>} />
-              <Route path="/transacciones" element={<RutaProtegida><Transacciones /></RutaProtegida>} />
-              <Route path="/calendario" element={<RutaProtegida><Calendario /></RutaProtegida>} />
-              <Route path="/facturacion" element={<RutaProtegida><Facturacion /></RutaProtegida>} />
-              <Route path="/tarjetas" element={<RutaProtegida><Tarjetas /></RutaProtegida>} />
-              <Route path="/subscripciones" element={<RutaProtegida><Subscripciones /></RutaProtegida>} />
-              <Route path="/miCuenta" element={<RutaProtegida><Account /></RutaProtegida>} />
+                <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
+                <Route path="/midinero" element={<RutaProtegida><MiDinero /></RutaProtegida>} />
+                <Route path="/transacciones" element={<RutaProtegida><Transacciones /></RutaProtegida>} />
+                <Route path="/calendario" element={<RutaProtegida><Calendario /></RutaProtegida>} />
+                <Route path="/facturacion" element={<RutaProtegida><Facturacion /></RutaProtegida>} />
+                <Route path="/tarjetas" element={<RutaProtegida><Tarjetas /></RutaProtegida>} />
+                <Route path="/subscripciones" element={<RutaProtegida><Subscripciones /></RutaProtegida>} />
+                <Route path="/miCuenta" element={<RutaProtegida><Account /></RutaProtegida>} />
 
-              <Route path="*" element={<h2>404 - Página no encontrada</h2>} />
-            </Routes>
-          </main>
+                <Route path="*" element={<h2>404 - Página no encontrada</h2>} />
+              </Routes>
+            </main>
+            <Footer />
+          </div>
         </>
       )}
     </div>

@@ -22,10 +22,46 @@
   max-width: var(--layout-content-max);
 }
 
+.cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
 .estado-auth {
   margin: auto;
   color: var(--color-text-secondary);
   font-size: 0.95rem;
+}
+
+.app-footer {
+  width: 100%;
+  padding: 16px clamp(20px, 3vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-surface);
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.app-footer-marca strong {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 1024px) {
+  .app-footer {
+    margin-left: 0; /* en móvil el sidebar es overlay */
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-bottom: 24px;
+  }
 }
 
 @media (max-width: 1024px) {
