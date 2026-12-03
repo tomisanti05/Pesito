@@ -4,6 +4,8 @@ import { serviciosDisponibles } from '../data/boletas';
 import type { Boleta, TipoServicio } from '../types/boleta';
 import { formatearFecha, formatearMonto, fechaDeHoy } from '../utils/formato';
 import estilos from './facturacion.module.css';
+import BotonesExportar from '../components/BotonesExportar';
+import { columnasBoletas } from '../utils/columnasExportacion';
 
 type Pestana = 'vencimientos' | 'comprobantes';
 
@@ -95,6 +97,7 @@ function Facturacion() {
   return (
     <div className={estilos.pagina}>
       <h1>Facturacion</h1>
+      <BotonesExportar nombre="boletas" columnas={columnasBoletas} filas={boletas} />
 
       <div className={estilos.resumen}>
         <div className={estilos.tarjetaResumen}>

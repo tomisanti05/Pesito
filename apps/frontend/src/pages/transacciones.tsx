@@ -3,6 +3,8 @@ import { apiDelete, apiGet, apiPatch, apiPost } from '../services/api';
 import type { Billetera, ListaPaginada, Transaccion } from '../types/finanzas';
 import { formatearFecha, formatearMonto } from '../utils/formato';
 import estilos from './transacciones.module.css';
+import BotonesExportar from '../components/BotonesExportar';
+import { columnasTransacciones } from '../utils/columnasExportacion';
 
 const POR_PAGINA = 10;
 
@@ -170,6 +172,7 @@ function Transacciones() {
     <div className={estilos.pagina}>
       <div className={estilos.cabecera}>
         <h1>Transacciones</h1>
+        <BotonesExportar nombre="transacciones" columnas={columnasTransacciones(nombres)} filas={filtradas} />
         <button
           type="button"
           className={estilos.primario}
