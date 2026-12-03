@@ -25,7 +25,8 @@ function descargar(blob: Blob, nombre: string) {
 
 function celdaCsv(valor: Celda): string {
   if (typeof valor === 'number') return String(valor).replace('.', ',');
-  return /[";\r\n]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor;
+  const seguro = /^[=+\-@]/.test(valor) ? `'${valor}` : valor;
+  return /[";\r\n]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
 }
 
 function armarCsv(encabezados: string[], datos: Celda[][]): Blob {

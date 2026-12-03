@@ -5,10 +5,11 @@ import estilos from './botonesExportar.module.css';
 interface Props<T> {
   nombre: string;
   columnas: Columna<T>[];
-  filas: T[];
+  filas?: T[];
+  obtenerFilas?: () => Promise<T[]>;
 }
 
-function BotonesExportar<T>({ nombre, columnas, filas }: Props<T>) {
+function BotonesExportar<T>({ nombre, columnas, filas, obtenerFilas }: Props<T>) {
   const [exportando, setExportando] = useState<Formato | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,8 +17,13 @@ function BotonesExportar<T>({ nombre, columnas, filas }: Props<T>) {
     setExportando(formato);
     setError(null);
     try {
+      const datos = obtenerFilas ? await obtenerFilas() : (filas ?? []);
+      if (datos.length === 0) {
+        setError('No hay datos para exportar');
+        return;
+      }
       const { exportar } = await import('../utils/exportar');
-      await exportar(formato, nombre, columnas, filas);
+      await exportar(formato, nombre, columnas, datos);
     } catch {
       setError('No se pudo exportar');
     } finally {
@@ -25,7 +31,8 @@ function BotonesExportar<T>({ nombre, columnas, filas }: Props<T>) {
     }
   }
 
-  const deshabilitado = filas.length === 0 || exportando !== null;
+  const deshabilitado =
+    (filas !== undefined && filas.length === 0) || exportando !== null;
 
   return (
     <div className={estilos.contenedor}>
