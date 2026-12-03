@@ -3,6 +3,7 @@ import { apiDelete, apiGet, apiPatch, apiPost } from '../services/api';
 import type { Billetera, ListaPaginada, Transaccion } from '../types/finanzas';
 import { formatearFecha, formatearMonto } from '../utils/formato';
 import estilos from './transacciones.module.css';
+import { useDebounce } from '../hooks/useDebounce';
 import BotonesExportar from '../components/BotonesExportar';
 import { columnasTransacciones } from '../utils/columnasExportacion';
 
@@ -40,6 +41,7 @@ function Transacciones() {
   const [transacciones, setTransacciones] = useState<Transaccion[]>([]);
   const [billeteras, setBilleteras] = useState<Billetera[]>([]);
   const [busqueda, setBusqueda] = useState('');
+  const busquedaDemorada = useDebounce(busqueda, 300);
   const [pagina, setPagina] = useState(1);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +77,7 @@ function Transacciones() {
   }, [cargar]);
 
   const nombres = new Map(billeteras.map((b) => [b.idBilletera, b.nombre]));
-  const texto = busqueda.trim().toLowerCase();
+  const texto = busquedaDemorada.trim().toLowerCase();
   const filtradas = transacciones.filter((t) => {
     if (!texto) return true;
     const cuenta = nombres.get(t.idBilletera) ?? '';
