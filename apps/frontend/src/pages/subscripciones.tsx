@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import './subscripciones.css';
+import BotonesExportar from '../components/BotonesExportar';
+import { columnasSuscripciones, todasLasSuscripciones } from '../utils/columnasExportacion';
 import {
   apiDelete,
   apiGet,
@@ -256,6 +258,7 @@ export default function Subscripciones() {
     <div className="subscripciones-body">
       <div className="subscripciones-header">
         <h1>Mis Subscripciones</h1>
+        <BotonesExportar nombre="suscripciones" columnas={columnasSuscripciones} obtenerFilas={() => todasLasSuscripciones(busquedaAplicada)} />
         <button type="button" className="btn-primario" onClick={abrirCrear}>
           + Añadir suscripción
         </button>

@@ -325,3 +325,12 @@
     font-size: 18px;
   }
 }
+.buscador {
+  width: 100%;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 8px;
+  font: inherit;
+  box-sizing: border-box;
+}

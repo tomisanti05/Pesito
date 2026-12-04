@@ -11,7 +11,6 @@ Documentación específica:
 - [Decisiones de diseño](docs/decisiones-diseño.md)
 - [Calidad y pruebas](docs/calidad.md)
 - [Frontend](apps/frontend/README.md)
-- [Diagrama E-R](docs/Diagrama%20E-R.png)
 
 ## Autores
 
@@ -161,3 +160,37 @@ Desde la raíz:
 | `pnpm deploy` | Despliega en Vercel (`vercel`) |
 
 Cada aplicación tiene `dev`, `build`, `lint`, `typecheck` y `test`. El backend agrega `start` y el frontend `preview`.
+
+## Exportacion de listados
+
+Cuentas, tarjetas, suscripciones, boletas y transacciones tienen los botones "Exportar XLSX" y "Exportar PDF".
+
+- Un solo helper (`apps/frontend/src/utils/exportar.ts`) arma los formatos. Cada pantalla declara sus columnas en `utils/columnasExportacion.ts`.
+- `exceljs` y `jspdf` se cargan recien al hacer clic, no al abrir la pagina.
+- El helper tambien genera CSV (separador `;`, BOM para Excel, coma decimal y apostrofo en textos que empiezan con `=`, `+`, `-` o `@`), pero todavia no tiene boton.
+- Cuentas, tarjetas, boletas y transacciones exportan lo que esta cargado en pantalla (en transacciones, lo que dejo la busqueda). Suscripciones pide todo al servidor respetando la busqueda, con un tope de 100 filas por el limite de la API.
+
+## Busqueda con debounce
+
+Transacciones y facturacion esperan 300 ms sin escribir antes de filtrar (`hooks/useDebounce.ts`). Facturacion filtra solo la lista de boletas: los totales y las pestanas siguen mostrando todo. La busqueda de transacciones se hace en el navegador.
+
+## Tests de componentes
+
+Usan Vitest, Testing Library y jsdom, y estan en `apps/frontend/src/pages/*.test.tsx` (facturacion, mi dinero, tarjetas y suscripciones).
+
+- Se mockea `services/api`: no necesitan backend ni base de datos.
+- Cada archivo declara `// @vitest-environment jsdom`, asi los tests de utilidades siguen corriendo en node.
+- `jsdom` esta fijado en 27.4.0 porque las versiones nuevas piden Node 22 o superior y fallan en Node 20. Esa version funciona tambien en Node 24.
+- Comando: `pnpm --filter frontend test`.
+- Prueban flujos puntuales (listar, crear, eliminar con confirmacion, busqueda). No hay tests E2E.
+
+## Roadmap
+
+En curso (Santiago): emails con Resend, recuperacion de contrasena con link real, verificacion de registro por email, ReCaptcha en login y registro, rotacion del `JWT_SECRET` de produccion y tests de componentes de auth y panel admin.
+
+Mejoras identificadas, sin fecha:
+
+- Boton de CSV en los listados.
+- Exportar todo en cuentas, tarjetas y suscripciones sin el tope de 100 filas.
+- Pasar la busqueda de transacciones al servidor.
+- Tests E2E de los flujos criticos.
