@@ -144,6 +144,11 @@ El backend carga el `.env` de la raíz del repositorio. La conexión usa SSL y u
 | `PASSWORD_SALT_ROUNDS` | Rondas de bcrypt para hashear contraseñas | `10` |
 | `RESET_TOKEN_TTL_MIN` | Vigencia del enlace de recuperación (min) | `30` |
 | `FRONTEND_URL` | URL del frontend (para enlaces de reset) | `http://localhost:5173` |
+| `RESEND_API_KEY` | Clave de Resend para enviar emails. Sin clave, los envíos se registran en consola (desarrollo) | `re_...` |
+| `RESEND_FROM` | Remitente visible de los emails. El dominio de prueba de Resend solo entrega al email de la propia cuenta | `Pesito <onboarding@resend.dev>` |
+| `RECAPTCHA_SECRET_KEY` | Clave secreta de reCAPTCHA v2 (Google). Sin clave, el backend no exige captcha | *(secreta)* |
+
+El frontend además usa `VITE_RECAPTCHA_SITE_KEY` en `apps/frontend/.env` (clave pública del widget, misma configuración del sitio en Google: `localhost` + dominio de producción).
 
 ## Scripts
 
@@ -174,6 +179,14 @@ Cuentas, tarjetas, suscripciones, boletas y transacciones tienen los botones "Ex
 
 Transacciones y facturacion esperan 300 ms sin escribir antes de filtrar (`hooks/useDebounce.ts`). Facturacion filtra solo la lista de boletas: los totales y las pestanas siguen mostrando todo. La busqueda de transacciones se hace en el navegador.
 
+## Verificación y seguridad
+
+- **Registro**: al crear la cuenta el usuario queda **pendiente de verificación** y recibe por email un **código de 6 dígitos** (válido 15 minutos, un solo uso, guardado como hash SHA-256). El login bloquea cuentas sin verificar y ofrece reenviar el código.
+- **Recuperación de contraseña**: por email con un **link** (expira en 30 minutos, un solo uso).
+- Los emails se envían con **Resend**. Sin `RESEND_API_KEY` los envíos se registran en la consola del backend (útil para desarrollo).
+- **reCAPTCHA v2 invisible** en login y registro: el front genera el token con la site key y el backend lo valida con Google antes de procesar. Sin `RECAPTCHA_SECRET_KEY` la validación se omite (desarrollo y pruebas con Postman).
+- Migraciones aplicadas: `001_auth.sql` (contraseñas y tokens de recuperación) y `002_verificacion.sql` (códigos de verificación).
+
 ## Tests de componentes
 
 Usan Vitest, Testing Library y jsdom, y estan en `apps/frontend/src/pages/*.test.tsx` (facturacion, mi dinero, tarjetas y suscripciones).
@@ -186,10 +199,11 @@ Usan Vitest, Testing Library y jsdom, y estan en `apps/frontend/src/pages/*.test
 
 ## Roadmap
 
-En curso (Santiago): emails con Resend, recuperacion de contrasena con link real, verificacion de registro por email, ReCaptcha en login y registro, rotacion del `JWT_SECRET` de produccion y tests de componentes de auth y panel admin.
+Hecho en la entrega final (Santiago): emails con Resend, recuperación de contraseña con link real, verificación de registro por código de 6 dígitos, reCAPTCHA v2 invisible en login y registro, tests de componentes de auth y panel de administración. En curso: rotación del `JWT_SECRET` de producción.
 
 Mejoras identificadas, sin fecha:
 
+- Verificar un dominio propio en Resend para enviar a cualquier destinatario (hoy el plan gratuito entrega solo al email de la cuenta).
 - Boton de CSV en los listados.
 - Exportar todo en cuentas, tarjetas y suscripciones sin el tope de 100 filas.
 - Pasar la busqueda de transacciones al servidor.
