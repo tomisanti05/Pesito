@@ -1,0 +1,25 @@
+.contenedor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boton {
+  padding: 8px 16px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #c62828;
+  font-size: 14px;
+}

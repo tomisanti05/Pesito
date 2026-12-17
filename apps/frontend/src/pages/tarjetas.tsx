@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import "./tarjetas.css";
+import BotonesExportar from '../components/BotonesExportar';
+import { columnasTarjetas } from '../utils/columnasExportacion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -276,6 +278,7 @@ export default function Tarjetas() {
           + Agregar tarjeta
         </button>
       </header>
+      <BotonesExportar nombre="tarjetas" columnas={columnasTarjetas} filas={tarjetas} />
 
       {error && (
         <div className="tarjetas-error" role="alert">

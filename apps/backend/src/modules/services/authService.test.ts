@@ -1,16 +1,19 @@
-import { createHash } from "node:crypto";
+﻿import { createHash } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "../../utils/httpError.js";
 import { validarPassword } from "../../utils/password.js";
+import CodigoVerificacion from "../models/codigoVerificacion.js";
 import PasswordResetToken from "../models/passwordResetToken.js";
 import User from "../models/user.js";
 import {
   cambiarPassword,
   iniciarSesion,
   registrarUsuario,
+  reenviarCodigoVerificacion,
   restablecerPassword,
   solicitarRecuperacion,
+  verificarCuenta,
 } from "./authService.js";
 
 vi.mock("../models/user.js", () => ({
@@ -30,6 +33,19 @@ vi.mock("../models/passwordResetToken.js", () => ({
   },
 }));
 
+vi.mock("../models/codigoVerificacion.js", () => ({
+  default: {
+    findOne: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  },
+}));
+
+// Los tests de auth no prueban el captcha: se aísle como dependencia.
+vi.mock("../../utils/recaptcha.js", () => ({
+  verificarRecaptcha: vi.fn().mockResolvedValue(undefined),
+}));
+
 const PASSWORD = "Secreta123";
 
 function usuarioBase(extra: Record<string, unknown> = {}) {
@@ -40,6 +56,7 @@ function usuarioBase(extra: Record<string, unknown> = {}) {
     telefono: null,
     rol: "usuario",
     activo: true,
+    verificado: true,
     passwordHash: null,
     createdAt: new Date("2026-01-01T00:00:00Z"),
     updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -64,14 +81,16 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(PasswordResetToken.update).mockResolvedValue([0] as never);
   vi.mocked(PasswordResetToken.create).mockResolvedValue({} as never);
+  vi.mocked(CodigoVerificacion.update).mockResolvedValue([0] as never);
+  vi.mocked(CodigoVerificacion.create).mockResolvedValue({} as never);
 });
 
 describe("validarPassword", () => {
-  it("rechaza contraseñas demasiado cortas", () => {
+  it("rechaza contrase\u00f1as demasiado cortas", () => {
     expect(() => validarPassword("corta")).toThrow(HttpError);
   });
 
-  it("acepta una contraseña válida", () => {
+  it("acepta una contrase\u00f1a v\u00e1lida", () => {
     expect(validarPassword(PASSWORD)).toBe(PASSWORD);
   });
 });
@@ -92,7 +111,7 @@ describe("iniciarSesion", () => {
     expect(resultado.usuario.id).toBe(7);
   });
 
-  it("rechaza credenciales inválidas", async () => {
+  it("rechaza credenciales inv\u00e1lidas", async () => {
     const hash = await bcrypt.hash(PASSWORD, 4);
     mockUnscoped(usuarioBase({ passwordHash: hash }));
 
@@ -101,7 +120,7 @@ describe("iniciarSesion", () => {
     ).rejects.toMatchObject({ statusCode: 401 });
   });
 
-  it("rechaza usuarios sin contraseña configurada", async () => {
+  it("rechaza usuarios sin contrase\u00f1a configurada", async () => {
     mockUnscoped(usuarioBase());
 
     await expect(
@@ -117,10 +136,19 @@ describe("iniciarSesion", () => {
       iniciarSesion({ email: "ana@mail.com", password: PASSWORD }),
     ).rejects.toMatchObject({ statusCode: 403 });
   });
+
+  it("bloquea el login de cuentas no verificadas", async () => {
+    const hash = await bcrypt.hash(PASSWORD, 4);
+    mockUnscoped(usuarioBase({ passwordHash: hash, verificado: false }));
+
+    await expect(
+      iniciarSesion({ email: "ana@mail.com", password: PASSWORD }),
+    ).rejects.toMatchObject({ statusCode: 403 });
+  });
 });
 
 describe("registrarUsuario", () => {
-  it("crea el usuario, hashea la contraseña y devuelve token", async () => {
+  it("crea el usuario sin verificar y devuelve mensaje de verificacion", async () => {
     const usuario = usuarioBase();
     vi.mocked(User.findOne).mockResolvedValue(null);
     vi.mocked(User.create).mockResolvedValue(usuario as never);
@@ -133,13 +161,101 @@ describe("registrarUsuario", () => {
 
     expect(usuario.save).toHaveBeenCalled();
     expect(usuario.passwordHash).toMatch(/^\$2[aby]\$/);
-    expect(typeof resultado.token).toBe("string");
-    expect(resultado.usuario).not.toHaveProperty("passwordHash");
+    expect(usuario.verificado).toBe(false);
+    expect(resultado.email).toBe("ana@mail.com");
+    expect(resultado.mensaje).toContain("c\u00f3digo");
+    expect(CodigoVerificacion.create).toHaveBeenCalledTimes(1);
+
+    const creado = vi.mocked(CodigoVerificacion.create).mock.calls[0]?.[0];
+    expect(creado).toBeDefined();
+    if (!creado) throw new Error("No se cre\u00f3 el c\u00f3digo de verificaci\u00f3n.");
+    expect(creado.codigoHash).toMatch(/^[a-f0-9]{64}$/);
+  });
+});
+
+describe("verificarCuenta", () => {
+  it("rechaza c\u00f3digos con formato inv\u00e1lido", async () => {
+    await expect(
+      verificarCuenta({ email: "ana@mail.com", codigo: "12" }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  it("verifica la cuenta con un c\u00f3digo v\u00e1lido", async () => {
+    const codigo = "123456";
+    const hashCodigo = createHash("sha256").update(codigo).digest("hex");
+    const usuario = usuarioBase({ verificado: false });
+    mockUnscoped(usuario);
+    vi.mocked(CodigoVerificacion.findOne).mockResolvedValue({
+      idUsuario: 7,
+      usedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+    } as never);
+
+    const resultado = await verificarCuenta({
+      email: "ana@mail.com",
+      codigo,
+    });
+
+    expect(CodigoVerificacion.findOne).toHaveBeenCalledWith({
+      where: { codigoHash: hashCodigo },
+    });
+    expect(usuario.verificado).toBe(true);
+    expect(usuario.save).toHaveBeenCalled();
+    expect(resultado.mensaje).toContain("verificada");
+  });
+
+  it("rechaza c\u00f3digo usado, vencido o de otro usuario", async () => {
+    const usuario = usuarioBase({ verificado: false });
+    mockUnscoped(usuario);
+    vi.mocked(CodigoVerificacion.findOne).mockResolvedValue({
+      idUsuario: 99,
+      usedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+    } as never);
+
+    await expect(
+      verificarCuenta({ email: "ana@mail.com", codigo: "654321" }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  it("responde sin error si ya estaba verificada", async () => {
+    const usuario = usuarioBase();
+    mockUnscoped(usuario);
+
+    const resultado = await verificarCuenta({
+      email: "ana@mail.com",
+      codigo: "111111",
+    });
+
+    expect(resultado.mensaje).toContain("ya estaba verificada");
+    expect(CodigoVerificacion.findOne).not.toHaveBeenCalled();
+  });
+});
+
+describe("reenviarCodigoVerificacion", () => {
+  it("no revela si el email existe", async () => {
+    mockUnscoped(null);
+
+    const resultado = await reenviarCodigoVerificacion("nadie@mail.com");
+
+    expect(CodigoVerificacion.create).not.toHaveBeenCalled();
+    expect(resultado.mensaje).toContain("c\u00f3digo nuevo");
+  });
+
+  it("crea un c\u00f3digo nuevo para una cuenta pendiente", async () => {
+    const usuario = usuarioBase({ verificado: false, passwordHash: "hash" });
+    mockUnscoped(usuario);
+
+    const resultado = await reenviarCodigoVerificacion("ana@mail.com");
+
+    expect(CodigoVerificacion.update).toHaveBeenCalled();
+    expect(CodigoVerificacion.create).toHaveBeenCalledTimes(1);
+    expect(resultado.mensaje).toContain("c\u00f3digo nuevo");
   });
 });
 
 describe("solicitarRecuperacion", () => {
-  it("responde genérico y no crea token si el email no existe", async () => {
+  it("responde gen\u00e9rico y no crea token si el email no existe", async () => {
     vi.mocked(User.findOne).mockResolvedValue(null);
 
     const resultado = await solicitarRecuperacion("nadie@mail.com");
@@ -162,7 +278,7 @@ describe("solicitarRecuperacion", () => {
 
     const creado = vi.mocked(PasswordResetToken.create).mock.calls[0]?.[0];
     expect(creado).toBeDefined();
-    if (!creado) throw new Error("No se creó el token de recuperación.");
+    if (!creado) throw new Error("No se cre\u00f3 el token de recuperaci\u00f3n.");
     expect(creado.tokenHash).toMatch(/^[a-f0-9]{64}$/);
     expect(creado.expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
@@ -181,7 +297,7 @@ describe("restablecerPassword", () => {
     ).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  it("actualiza la contraseña y consume el token", async () => {
+  it("actualiza la contrase\u00f1a y consume el token", async () => {
     const token = "token-valido";
     const hashToken = createHash("sha256").update(token).digest("hex");
     const usuario = usuarioBase();
@@ -208,7 +324,7 @@ describe("restablecerPassword", () => {
 });
 
 describe("cambiarPassword", () => {
-  it("rechaza si la contraseña actual no coincide", async () => {
+  it("rechaza si la contrase\u00f1a actual no coincide", async () => {
     const hash = await bcrypt.hash(PASSWORD, 4);
     mockUnscoped(usuarioBase({ passwordHash: hash }), "findByPk");
 
@@ -220,7 +336,7 @@ describe("cambiarPassword", () => {
     ).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  it("actualiza la contraseña cuando la actual es correcta", async () => {
+  it("actualiza la contrase\u00f1a cuando la actual es correcta", async () => {
     const hash = await bcrypt.hash(PASSWORD, 4);
     const usuario = usuarioBase({ passwordHash: hash });
     mockUnscoped(usuario, "findByPk");
@@ -231,6 +347,6 @@ describe("cambiarPassword", () => {
     });
 
     expect(usuario.save).toHaveBeenCalled();
-    expect(resultado.mensaje).toBe("Contraseña actualizada.");
+    expect(resultado.mensaje).toBe("Contrase\u00f1a actualizada.");
   });
 });

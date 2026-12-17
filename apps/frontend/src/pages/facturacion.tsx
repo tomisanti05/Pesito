@@ -4,6 +4,9 @@ import { serviciosDisponibles } from '../data/boletas';
 import type { Boleta, TipoServicio } from '../types/boleta';
 import { formatearFecha, formatearMonto, fechaDeHoy } from '../utils/formato';
 import estilos from './facturacion.module.css';
+import BotonesExportar from '../components/BotonesExportar';
+import { columnasBoletas } from '../utils/columnasExportacion';
+import { useDebounce } from '../hooks/useDebounce';
 
 type Pestana = 'vencimientos' | 'comprobantes';
 
@@ -24,6 +27,8 @@ function Facturacion() {
   const [pestana, setPestana] = useState<Pestana>('vencimientos');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busqueda, setBusqueda] = useState('');
+  const busquedaDemorada = useDebounce(busqueda, 300);
 
   const cargarBoletas = async () => {
     try {
@@ -89,12 +94,22 @@ function Facturacion() {
     a.fechaVencimiento.localeCompare(b.fechaVencimiento)
   );
 
+  const texto = busquedaDemorada.trim().toLowerCase();
+  const boletasVisibles = boletas.filter(
+    (boleta) =>
+      !texto ||
+      [nombreBoleta(boleta.tipoServicio), boleta.monto, boleta.fechaVencimiento].some((campo) =>
+        campo.toLowerCase().includes(texto)
+      )
+  );
+
   if (cargando) return <p className={estilos.vacio}>Cargando boletas...</p>;
   if (error) return <p className={estilos.vacio} style={{ color: 'red' }}>Error: {error}</p>;
 
   return (
     <div className={estilos.pagina}>
       <h1>Facturacion</h1>
+      <BotonesExportar nombre="boletas" columnas={columnasBoletas} filas={boletas} />
 
       <div className={estilos.resumen}>
         <div className={estilos.tarjetaResumen}>
@@ -112,8 +127,18 @@ function Facturacion() {
       <div className={estilos.principal}>
         <section className={estilos.tarjeta}>
           <h2>Boletas</h2>
+          <input
+            className={estilos.buscador}
+            type="search"
+            placeholder="Buscar por servicio, monto o fecha"
+            value={busqueda}
+            onChange={(evento) => setBusqueda(evento.target.value)}
+          />
           {boletas.length === 0 && <p className={estilos.vacio}>No hay boletas registradas.</p>}
-          {boletas.map((boleta) => {
+          {boletas.length > 0 && boletasVisibles.length === 0 && (
+            <p className={estilos.vacio}>No hay boletas que coincidan con la busqueda.</p>
+          )}
+          {boletasVisibles.map((boleta) => {
             const Icono = serviciosDisponibles[boleta.tipoServicio as TipoServicio]?.icono || serviciosDisponibles['otro'].icono;
             return (
               <div className={estilos.item} key={boleta.idBoleta}>

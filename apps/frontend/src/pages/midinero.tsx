@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import './midinero.css';
 import GraficoTorta from '../components/GraficoTorta';
 import SelectorPeriodo from '../components/SelectorPeriodo';
+import BotonesExportar from '../components/BotonesExportar';
+import { columnasBilleteras } from '../utils/columnasExportacion';
 import {
   apiDelete,
   apiGet,
@@ -226,6 +228,7 @@ function MiDinero() {
     <div className="midinero">
       <div className="midinero-header">
         <h1>Mi dinero</h1>
+        <BotonesExportar nombre="cuentas" columnas={columnasBilleteras} filas={billeteras} />
         <button type="button" className="btn-primario" onClick={abrirCrear}>
           + Nueva cuenta
         </button>

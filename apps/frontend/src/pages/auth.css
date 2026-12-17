@@ -109,6 +109,26 @@
   text-decoration: underline;
 }
 
+.auth-link-boton {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-link-boton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.auth-link-boton:disabled {
+  color: var(--color-icon-muted);
+  cursor: not-allowed;
+}
+
 .auth-error {
   padding: 10px 12px;
   border: 1px solid var(--color-danger-border);
