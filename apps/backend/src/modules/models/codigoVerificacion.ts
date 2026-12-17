@@ -29,23 +29,28 @@ CodigoVerificacion.init(
     idUsuario: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      field: "idUsuario",
     },
     codigoHash: {
       type: DataTypes.STRING(64),
       allowNull: false,
       unique: true,
+      field: "codigoHash",
     },
     expiresAt: {
       type: DataTypes.DATE,
       allowNull: false,
+      field: "expiresAt",
     },
     usedAt: {
       type: DataTypes.DATE,
       allowNull: true,
+      field: "usedAt",
     },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: false,
+      field: "created_at",
     },
   },
   {
