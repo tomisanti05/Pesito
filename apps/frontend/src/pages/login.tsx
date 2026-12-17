@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { login, reenviarCodigo } from "../services/auth";
+import { ejecutarRecaptcha } from "../utils/recaptcha";
 import "./auth.css";
 
 const MENSAJE_NO_VERIFICADO = "no está verificada";
@@ -28,7 +29,8 @@ export default function Login() {
     setMensajeReenvio(null);
 
     try {
-      await login(email.trim(), password);
+      const recaptchaToken = await ejecutarRecaptcha("login");
+      await login(email.trim(), password, recaptchaToken ?? undefined);
       await recargar();
       navigate("/inicio", { replace: true });
     } catch (err) {

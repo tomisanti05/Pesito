@@ -11,10 +11,15 @@ export interface RespuestaRecuperacion {
   resetUrl?: string;
 }
 
-export async function login(email: string, password: string): Promise<Usuario> {
+export async function login(
+  email: string,
+  password: string,
+  recaptchaToken?: string,
+): Promise<Usuario> {
   const respuesta = await apiPost<RespuestaAuth>("/api/auth/login", {
     email,
     password,
+    recaptchaToken,
   });
   guardarToken(respuesta.token);
   return respuesta.usuario;
@@ -30,12 +35,14 @@ export async function register(
   email: string,
   password: string,
   telefono?: string,
+  recaptchaToken?: string,
 ): Promise<RespuestaRegistro> {
   return await apiPost<RespuestaRegistro>("/api/auth/register", {
     nombre,
     email,
     password,
     telefono: telefono?.trim() || undefined,
+    recaptchaToken,
   });
 }
 

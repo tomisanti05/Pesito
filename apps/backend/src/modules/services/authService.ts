@@ -7,6 +7,7 @@ import {
   validarPassword,
 } from "../../utils/password.js";
 import { firmarToken } from "../../utils/jwt.js";
+import { verificarRecaptcha } from "../../utils/recaptcha.js";
 import {
   enviarCodigoVerificacion,
   enviarEmailRecuperacion,
@@ -125,8 +126,9 @@ async function crearCodigoVerificacion(usuario: User): Promise<string> {
 }
 
 export async function registrarUsuario(
-  input: RegistroInput,
+  input: RegistroInput & { recaptchaToken?: unknown },
 ): Promise<{ mensaje: string; email: string }> {
+  await verificarRecaptcha(input?.recaptchaToken);
   const password = validarPassword(input?.password);
 
   const usuario = await crearUsuario({
@@ -218,7 +220,10 @@ export async function reenviarCodigoVerificacion(
   };
 }
 
-export async function iniciarSesion(input: LoginInput): Promise<AuthResponse> {
+export async function iniciarSesion(
+  input: LoginInput & { recaptchaToken?: unknown },
+): Promise<AuthResponse> {
+  await verificarRecaptcha(input?.recaptchaToken);
   const email = normalizarEmail(input?.email);
   const password = typeof input?.password === "string" ? input.password : "";
 

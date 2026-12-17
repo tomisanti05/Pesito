@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../services/auth";
+import { ejecutarRecaptcha } from "../utils/recaptcha";
 import "./auth.css";
 
 function mensajeDeError(error: unknown): string {
@@ -30,7 +31,14 @@ export default function Register() {
     setError(null);
 
     try {
-      const resultado = await register(nombre.trim(), email.trim(), password, telefono);
+      const recaptchaToken = await ejecutarRecaptcha("register");
+      const resultado = await register(
+        nombre.trim(),
+        email.trim(),
+        password,
+        telefono,
+        recaptchaToken ?? undefined,
+      );
       navigate(`/verify?email=${encodeURIComponent(resultado.email)}`, {
         replace: true,
       });

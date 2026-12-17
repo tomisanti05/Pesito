@@ -41,6 +41,11 @@ vi.mock("../models/codigoVerificacion.js", () => ({
   },
 }));
 
+// Los tests de auth no prueban el captcha: se aísle como dependencia.
+vi.mock("../../utils/recaptcha.js", () => ({
+  verificarRecaptcha: vi.fn().mockResolvedValue(undefined),
+}));
+
 const PASSWORD = "Secreta123";
 
 function usuarioBase(extra: Record<string, unknown> = {}) {
