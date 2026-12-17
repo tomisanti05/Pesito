@@ -15,6 +15,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   declare email: string;
   declare telefono: CreationOptional<string | null>;
   declare passwordHash: CreationOptional<string | null>;
+  declare verificado: CreationOptional<boolean>;
   declare rol: CreationOptional<RolUsuario>;
   declare activo: CreationOptional<boolean>;
   declare createdAt: CreationOptional<Date>;
@@ -31,6 +32,12 @@ User.init(
       type: DataTypes.STRING(255),
       allowNull: true,
       field: "password_hash",
+    },
+    verificado: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+      field: "verificado",
     },
     rol: {
       type: DataTypes.ENUM("usuario", "admin"),

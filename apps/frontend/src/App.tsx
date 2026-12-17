@@ -15,9 +15,10 @@ import Login from "./pages/login.tsx";
 import Register from "./pages/register.tsx";
 import ForgotPassword from "./pages/forgot-password.tsx";
 import ResetPassword from "./pages/reset-password.tsx";
+import Verify from "./pages/verify.tsx";
 import "./App.css";
 
-const RUTAS_PUBLICAS = ["/login", "/register", "/forgot-password", "/reset-password"];
+const RUTAS_PUBLICAS = ["/login", "/register", "/forgot-password", "/reset-password", "/verify"];
 
 function RutaProtegida({ children }: { children: React.ReactNode }) {
   const { usuario, cargando } = useAuth();
@@ -70,6 +71,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify" element={<Verify />} />
         </Routes>
       </div>
     );

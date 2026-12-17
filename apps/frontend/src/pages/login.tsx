@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
-import { login } from "../services/auth";
+import { login, reenviarCodigo } from "../services/auth";
 import "./auth.css";
+
+const MENSAJE_NO_VERIFICADO = "no está verificada";
 
 function mensajeDeError(error: unknown): string {
   return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
@@ -16,11 +18,14 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [reenviando, setReenviando] = useState(false);
+  const [mensajeReenvio, setMensajeReenvio] = useState<string | null>(null);
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault();
     setEnviando(true);
     setError(null);
+    setMensajeReenvio(null);
 
     try {
       await login(email.trim(), password);
@@ -33,6 +38,24 @@ export default function Login() {
     }
   }
 
+  async function reenviar() {
+    if (!email.trim()) return;
+
+    setReenviando(true);
+    setMensajeReenvio(null);
+
+    try {
+      const resultado = await reenviarCodigo(email.trim());
+      setMensajeReenvio(resultado.mensaje);
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setReenviando(false);
+    }
+  }
+
+  const cuentaNoVerificada = error?.toLowerCase().includes(MENSAJE_NO_VERIFICADO) ?? false;
+
   return (
     <div className="auth-page">
       <div className="auth-card">
@@ -40,6 +63,19 @@ export default function Login() {
         <p className="auth-subtitulo">Entrá a tu cuenta de Pesito</p>
 
         {error && <div className="auth-error" role="alert">{error}</div>}
+        {mensajeReenvio && (
+          <div className="auth-exito" role="status">{mensajeReenvio}</div>
+        )}
+        {cuentaNoVerificada && (
+          <button
+            type="button"
+            className="auth-link-boton"
+            onClick={() => void reenviar()}
+            disabled={reenviando}
+          >
+            {reenviando ? "Enviando…" : "Reenviar código de verificación a mi email"}
+          </button>
+        )}
 
         <form onSubmit={(evento) => void enviar(evento)}>
           <label className="auth-campo">

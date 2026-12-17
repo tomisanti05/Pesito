@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/useAuth";
 import { register } from "../services/auth";
 import "./auth.css";
 
@@ -9,7 +8,6 @@ function mensajeDeError(error: unknown): string {
 }
 
 export default function Register() {
-  const { recargar } = useAuth();
   const navigate = useNavigate();
 
   const [nombre, setNombre] = useState("");
@@ -32,9 +30,10 @@ export default function Register() {
     setError(null);
 
     try {
-      await register(nombre.trim(), email.trim(), password, telefono);
-      await recargar();
-      navigate("/inicio", { replace: true });
+      const resultado = await register(nombre.trim(), email.trim(), password, telefono);
+      navigate(`/verify?email=${encodeURIComponent(resultado.email)}`, {
+        replace: true,
+      });
     } catch (err) {
       setError(mensajeDeError(err));
     } finally {

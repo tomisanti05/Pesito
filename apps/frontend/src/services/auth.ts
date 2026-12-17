@@ -20,20 +20,41 @@ export async function login(email: string, password: string): Promise<Usuario> {
   return respuesta.usuario;
 }
 
+export interface RespuestaRegistro {
+  mensaje: string;
+  email: string;
+}
+
 export async function register(
   nombre: string,
   email: string,
   password: string,
   telefono?: string,
-): Promise<Usuario> {
-  const respuesta = await apiPost<RespuestaAuth>("/api/auth/register", {
+): Promise<RespuestaRegistro> {
+  return await apiPost<RespuestaRegistro>("/api/auth/register", {
     nombre,
     email,
     password,
     telefono: telefono?.trim() || undefined,
   });
-  guardarToken(respuesta.token);
-  return respuesta.usuario;
+}
+
+export async function verificarEmail(
+  email: string,
+  codigo: string,
+): Promise<{ mensaje: string }> {
+  return await apiPost<{ mensaje: string }>("/api/auth/verify", {
+    email,
+    codigo,
+  });
+}
+
+export async function reenviarCodigo(
+  email: string,
+): Promise<{ mensaje: string }> {
+  return await apiPost<{ mensaje: string }>("/api/auth/resend-verification", {
+    email,
+  });
 }
 
 export async function obtenerPerfil(): Promise<Usuario> {
