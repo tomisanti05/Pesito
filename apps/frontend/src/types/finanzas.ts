@@ -40,6 +40,7 @@ export interface Usuario {
   nombre: string;
   email: string;
   telefono: string | null;
+  verificado?: boolean;
   rol: RolUsuario;
   activo: boolean;
   createdAt: string;
