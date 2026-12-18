@@ -16,7 +16,9 @@ declare global {
   }
 }
 
-const SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY ?? "";
+const SITE_KEY =
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY ??
+  "6Ld8XEouAAAAAKKLI1K9bJ5jbV5H5uk5BEobMSXU";
 const SCRIPT_URL = `https://www.google.com/recaptcha/api.js?render=${SITE_KEY}`;
 
 let scriptCargando: Promise<void> | null = null;
