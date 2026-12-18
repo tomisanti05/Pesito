@@ -284,7 +284,9 @@ export async function solicitarRecuperacion(
   });
 
   const base = authConfig.frontendUrl || origen || "http://localhost:5173";
-  const resetUrl = `${base}/reset-password?token=${token}`;
+  // El link apunta a la raiz con query string: las rutas internas de la SPA
+  // no resuelven al abrirse directo (404 del service), la raiz siempre sirve.
+  const resetUrl = `${base}/?reset=${token}`;
 
   const enviado = await enviarEmailRecuperacion(
     usuario.email,

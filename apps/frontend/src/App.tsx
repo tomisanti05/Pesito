@@ -57,6 +57,19 @@ function RutaAdmin({ children }: { children: React.ReactNode }) {
 
 function App() {
   const ubicacion = useLocation();
+
+  // El email de recuperacion llega como link a la raiz (?reset=token),
+  // porque las rutas internas de la SPA no resuelven al abrirse directo.
+  const tokenReset = new URLSearchParams(ubicacion.search).get("reset");
+
+  if (tokenReset) {
+    return (
+      <div className="auth-viewport">
+        <ResetPassword />
+      </div>
+    );
+  }
+
   const esRutaPublica = RUTAS_PUBLICAS.some(
     (ruta) => ubicacion.pathname === ruta || ubicacion.pathname.startsWith(`${ruta}/`),
   );

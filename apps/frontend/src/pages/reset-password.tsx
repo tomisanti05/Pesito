@@ -11,7 +11,11 @@ export default function ResetPassword() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
-  const [token] = useState(() => params.get("token") ?? "");
+  // Acepta el token por ?reset= (link del email, que apunta a la raiz)
+  // o por ?token= (ruta interna /reset-password).
+  const [token] = useState(
+    () => params.get("reset") ?? params.get("token") ?? "",
+  );
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [error, setError] = useState<string | null>(null);

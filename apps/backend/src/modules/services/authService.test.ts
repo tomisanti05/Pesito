@@ -274,7 +274,7 @@ describe("solicitarRecuperacion", () => {
 
     expect(PasswordResetToken.update).toHaveBeenCalled();
     expect(PasswordResetToken.create).toHaveBeenCalledTimes(1);
-    expect(resultado.resetUrl).toContain("/reset-password?token=");
+    expect(resultado.resetUrl).toContain("/?reset=");
 
     const creado = vi.mocked(PasswordResetToken.create).mock.calls[0]?.[0];
     expect(creado).toBeDefined();
