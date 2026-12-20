@@ -1,5 +1,6 @@
-import { Op } from "sequelize";
+﻿import { Op } from "sequelize";
 import Boleta from "../models/boleta.js";
+import { HttpError } from "../../utils/httpError.js";
 import { parsePagination } from "../../utils/pagination.js";
 
 const CAMPOS_ORDEN_BOLETA = [
@@ -13,10 +14,8 @@ const CAMPOS_ORDEN_BOLETA = [
   "updatedAt",
 ] as const;
 
-function errorHttp(mensaje: string, status: number): Error {
-  const err: any = new Error(mensaje);
-  err.status = status;
-  return err;
+function errorHttp(mensaje: string, status: number): HttpError {
+  return new HttpError(status, mensaje);
 }
 
 async function buscarBoleta(id: number, idUsuario?: number) {

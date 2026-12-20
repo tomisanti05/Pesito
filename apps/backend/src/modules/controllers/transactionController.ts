@@ -1,18 +1,15 @@
-import { Request, Response } from 'express';
+﻿import { Request, Response } from 'express';
 import * as transactionService from '../services/transactionServices.js';
-
-function scopeUsuario(req: Request): number | undefined {
-  return req.usuario!.rol === 'admin' ? undefined : req.usuario!.id;
-}
+import { scopeUsuario } from '../../utils/scope.js';
+import { responderError } from '../../utils/manejarErrores.js';
 
 export async function crearTransaccion(req: Request, res: Response) {
   try {
     const transaccion = await transactionService.registerTransaction(req.body, scopeUsuario(req));
     return res.status(201).json(transaccion);
   } catch (error: any) {
-    const status = error.status || 500;
-    const mensaje = error.message || 'Error interno';
-    return res.status(status).json({ error: mensaje });
+    responderError(res, error, 'transactions');
+    return;
   }
 }
 
@@ -27,9 +24,8 @@ export async function listarTransacciones(req: Request, res: Response) {
     );
     return res.status(200).json(transacciones);
   } catch (error: any) {
-    const status = error.status || 500;
-    const mensaje = error.message || 'Error interno';
-    return res.status(status).json({ error: mensaje });
+    responderError(res, error, 'transactions');
+    return;
   }
 }
 
@@ -38,8 +34,8 @@ export async function obtenerTransaccion(req: Request, res: Response) {
     const transaccion = await transactionService.getTransaction(Number(req.params.id), scopeUsuario(req));
     return res.status(200).json(transaccion);
   } catch (error: any) {
-    const status = error.status || 500;
-    return res.status(status).json({ error: error.message });
+    responderError(res, error, 'transactions');
+    return;
   }
 }
 
@@ -48,9 +44,8 @@ export async function editarTransaccion(req: Request, res: Response) {
     const transaccion = await transactionService.editTransaction(Number(req.params.id), req.body, scopeUsuario(req));
     return res.status(200).json(transaccion);
   } catch (error: any) {
-    const status = error.status || 500;
-    const mensaje = error.message || 'Error interno';
-    return res.status(status).json({ error: mensaje });
+    responderError(res, error, 'transactions');
+    return;
   }
 }
 
@@ -59,8 +54,7 @@ export async function eliminarTransaccion(req: Request, res: Response) {
     const transaccion = await transactionService.deleteTransaction(Number(req.params.id), scopeUsuario(req));
     return res.status(200).json(transaccion);
   } catch (error: any) {
-    const status = error.status || 500;
-    const mensaje = error.message || 'Error interno';
-    return res.status(status).json({ error: mensaje });
+    responderError(res, error, 'transactions');
+    return;
   }
 }

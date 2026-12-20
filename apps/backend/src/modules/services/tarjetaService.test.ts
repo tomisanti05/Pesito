@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+﻿import { beforeEach, describe, expect, it, vi } from "vitest";
 import User from "../models/user.js";
 import Tarjeta from "../models/tarjeta.js";
 import {
@@ -58,7 +58,7 @@ describe("crearTarjeta", () => {
         titular: "Ana Perez",
         vencimiento: "12/30",
       }),
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({ statusCode: 400 });
   });
 
   it("rechaza un usuario inactivo", async () => {
@@ -72,7 +72,7 @@ describe("crearTarjeta", () => {
         titular: "Ana Perez",
         vencimiento: "12/30",
       }),
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({ statusCode: 400 });
   });
 });
 
@@ -111,7 +111,7 @@ describe("editarTarjeta", () => {
 
     await expect(
       editarTarjeta(1, { idUsuario: 2 } as never),
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({ statusCode: 400 });
   });
 });
 

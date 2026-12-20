@@ -1,6 +1,7 @@
-import { Op, type WhereOptions } from "sequelize";
+﻿import { Op, type WhereOptions } from "sequelize";
 import User from "../models/user.js";
 import Tarjeta, { type TipoTarjeta } from "../models/tarjeta.js";
+import { HttpError } from "../../utils/httpError.js";
 import type { PaginationParams } from "../../utils/pagination.js";
 
 const TITULAR_MAX = 100;
@@ -49,10 +50,8 @@ export interface FiltrosTarjeta {
   tipo?: TipoTarjeta;
 }
 
-function errorHttp(mensaje: string, status: number): Error {
-  const err: any = new Error(mensaje);
-  err.status = status;
-  return err;
+function errorHttp(mensaje: string, status: number): HttpError {
+  return new HttpError(status, mensaje);
 }
 
 function validarId(valor: unknown, campo: string): number {

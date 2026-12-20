@@ -1,12 +1,10 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../services/auth";
 import { ejecutarRecaptcha } from "../utils/recaptcha";
 import "./auth.css";
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 export default function Register() {
   const navigate = useNavigate();

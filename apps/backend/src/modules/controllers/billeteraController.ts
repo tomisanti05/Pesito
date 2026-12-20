@@ -1,12 +1,9 @@
-import { Request, Response } from "express";
+﻿import { Request, Response } from "express";
+import { scopeUsuario } from "../../utils/scope.js";
+import { responderError } from "../../utils/manejarErrores.js";
 import * as billeteraService from "../services/billeteraService.js";
 import { parsePagination } from "../../utils/pagination.js";
 
-function responderError(res: Response, error: any): void {
-    const status = error.status || 500;
-    const mensaje = error.message || "Error interno del servidor";
-    res.status(status).json({ mensaje });
-}
 
 function parsearId(req: Request, res: Response): number | null {
     const idBilletera = Number(req.params.id);
@@ -17,9 +14,6 @@ function parsearId(req: Request, res: Response): number | null {
     return idBilletera;
 }
 
-function scopeUsuario(req: Request): number | undefined {
-    return req.usuario!.rol === "admin" ? undefined : req.usuario!.id;
-}
 
 // GET /api/v1/billeteras -> Listado paginado con búsqueda y orden
 export async function listarBilleteras(req: Request, res: Response): Promise<void> {

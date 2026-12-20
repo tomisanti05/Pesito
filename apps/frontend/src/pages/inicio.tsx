@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import './inicio.css';
 import { apiGet } from '../services/api';
@@ -23,9 +24,6 @@ function formatearMoneda(valor: number): string {
   );
 }
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
-}
 
 function Inicio() {
   const { usuario } = useAuth();

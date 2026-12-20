@@ -1,8 +1,9 @@
-import { Decimal } from "decimal.js";
+﻿import { Decimal } from "decimal.js";
 import User from "../models/user.js";
 import Billetera from "../models/billetera.js";
 import { Op, Transaction } from "sequelize";
 import type { PaginationParams } from "../../utils/pagination.js";
+import { HttpError } from "../../utils/httpError.js";
 
 // Campos por los que se puede ordenar el listado de billeteras
 export const CAMPOS_ORDEN_BILLETERA = [
@@ -31,7 +32,7 @@ export class egresoStrategy implements calculoSaldoStrategy{
         const gastoSaldo = new Decimal(monto)
 
         if (actualSaldo.lt(gastoSaldo)){
-            throw { status: 409, message:"fondos insuficientes"}
+            throw new HttpError(409, "fondos insuficientes");
         }
 
         return actualSaldo.minus(gastoSaldo).toFixed(2);
@@ -40,7 +41,7 @@ export class egresoStrategy implements calculoSaldoStrategy{
 
 export function calcularNuevoSaldo(saldo:string,tipo:string,monto:string):string{
     if (!monto || new Decimal(monto).lte(0)){
-        throw {status:400, message:"el monto debe ser positivo"}
+        throw new HttpError(400, "el monto debe ser positivo");
     }
     const strategies: Record<string, calculoSaldoStrategy> ={ //diccionario de strategias
         ingreso: new ingresoStrategy(),  
@@ -49,22 +50,22 @@ export function calcularNuevoSaldo(saldo:string,tipo:string,monto:string):string
     };
     const strategy = strategies[tipo];
     if (!strategy){
-        throw{ status:400, message:"tipo de movimiento invalido (debe ser ingreso o egreso)"};
+        throw new HttpError(400, "tipo de movimiento invalido (debe ser ingreso o egreso)");
     }
     return strategy.calcularSaldo(saldo,monto)
 }
 
 export async function CrearBilletera(data:{idUsuario:number;nombre:string; tipo:string}) {
     if (!data.idUsuario || !data.nombre || !data.tipo){
-        throw{ status: 400, message:" Faltan datos para la creacion de la billetera, por favor ingrese los datos correctos"}
+        throw new HttpError(400, "Faltan datos para la creacion de la billetera, por favor ingrese los datos correctos");
     }
     const usuario = await User.findByPk(data.idUsuario);
 
     if(!usuario){
-        throw { status:404,message:"el usuario no existe"};
+        throw new HttpError(404, "el usuario no existe");
     }
     if(!usuario.activo){
-        throw { status:400,message:"el usuario esta inactivo"};
+        throw new HttpError(400, "el usuario esta inactivo");
     }
 
     return await Billetera.create({
@@ -81,7 +82,7 @@ async function buscarBilletera(idBilletera:number, idUsuario?: number) {
         : await Billetera.findByPk(idBilletera);
 
     if(!billetera){
-        throw { status:404,message:"la billetera no existe"};
+        throw new HttpError(404, "la billetera no existe");
     }
     return billetera
 }
@@ -131,7 +132,7 @@ export async function eliminarBilletera(idBilletera:number, idUsuario?: number) 
 
 export async function editarBilletera(idBilletera:number,data:{nombre?:string;tipo?:string;saldo?:any;idUsuario?:any;}, idUsuario?: number) {
     if (data.saldo !== undefined || data.idUsuario !== undefined){
-        throw {status:400,message:"no se permite modificar el saldo o el propietario de la billetera"};
+        throw new HttpError(400, "no se permite modificar el saldo o el propietario de la billetera");
     }
     
     const billetera = await buscarBilletera(idBilletera, idUsuario);
@@ -153,7 +154,7 @@ export async function aplicarMovimiento(idBilletera:number,tipo:string,monto:str
     });
     
     if (!billetera){
-        throw { status:404,message:"la billetera no existe"};
+        throw new HttpError(404, "la billetera no existe");
     }
     const nuevoSaldo = calcularNuevoSaldo(billetera.saldo,tipo,monto)
     

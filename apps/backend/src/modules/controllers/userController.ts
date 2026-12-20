@@ -1,4 +1,5 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
+import { responderError } from "../../utils/manejarErrores.js";
 import { parsePagination } from "../../utils/pagination.js";
 import {
   CAMPOS_ORDEN_USUARIO,
@@ -11,15 +12,6 @@ import {
   type FiltrosUsuario,
 } from "../services/userServices.js";
 
-function manejarError(res: Response, error: unknown): void {
-  if (error instanceof HttpError) {
-    res.status(error.statusCode).json({ mensaje: error.message });
-    return;
-  }
-
-  console.error("[users] error inesperado:", error);
-  res.status(500).json({ mensaje: "Error interno del servidor." });
-}
 
 function parsearFiltros(req: Request): FiltrosUsuario {
   const filtros: FiltrosUsuario = {};
@@ -58,7 +50,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     const usuario = await crearUsuario(req.body ?? {});
     res.status(201).json(usuario);
   } catch (error) {
-    manejarError(res, error);
+    responderError(res, error, "users");
   }
 }
 
@@ -69,7 +61,7 @@ export async function getUsers(req: Request, res: Response): Promise<void> {
     const usuarios = await listarUsuarios(paginacion, filtros);
     res.status(200).json(usuarios);
   } catch (error) {
-    manejarError(res, error);
+    responderError(res, error, "users");
   }
 }
 
@@ -79,7 +71,7 @@ export async function getUserById(req: Request, res: Response): Promise<void> {
     const usuario = await obtenerUsuario(req.params.id);
     res.status(200).json(usuario);
   } catch (error) {
-    manejarError(res, error);
+    responderError(res, error, "users");
   }
 }
 
@@ -97,7 +89,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
     const usuario = await editarUsuario(req.params.id, datos);
     res.status(200).json(usuario);
   } catch (error) {
-    manejarError(res, error);
+    responderError(res, error, "users");
   }
 }
 
@@ -110,6 +102,6 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
       data: usuario,
     });
   } catch (error) {
-    manejarError(res, error);
+    responderError(res, error, "users");
   }
 }

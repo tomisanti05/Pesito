@@ -1,15 +1,9 @@
-import { Request, Response } from "express";
+﻿import { Request, Response } from "express";
+import { scopeUsuario } from "../../utils/scope.js";
+import { responderError } from "../../utils/manejarErrores.js";
 import * as boletaService from "../services/boletaService.js";
 
-function responderError(res: Response, error: any): void {
-  const status = error.status || 500;
-  const mensaje = error.message || "Error interno del servidor";
-  res.status(status).json({ mensaje });
-}
 
-function scopeUsuario(req: Request): number | undefined {
-  return req.usuario!.rol === "admin" ? undefined : req.usuario!.id;
-}
 
 export async function listarBoletas(req: Request, res: Response): Promise<void> {
   try {

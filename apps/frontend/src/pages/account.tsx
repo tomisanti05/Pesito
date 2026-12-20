@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useEffect, useState, type FormEvent } from "react";
 import "./account.css";
 import { Mail, Pencil, Phone } from "lucide-react";
@@ -24,9 +25,6 @@ const FORM_PASSWORD_VACIO: FormPassword = {
   passwordRepetir: "",
 };
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 function obtenerIniciales(nombre: string): string {
   return nombre

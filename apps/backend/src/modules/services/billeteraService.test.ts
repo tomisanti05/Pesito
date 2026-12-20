@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+﻿import { describe, it, expect, vi, beforeEach } from "vitest";
 import Billetera from "../models/billetera.js";
 import { calcularNuevoSaldo, aplicarMovimiento } from "./billeteraService.js";
 
@@ -29,22 +29,22 @@ describe("calcularNuevoSaldo", () => {
 
   it("rechaza un egreso mayor al saldo con 409", () => {
     const error = capturar(() => calcularNuevoSaldo("50.00", "egreso", "50.01"));
-    expect(error).toMatchObject({ status: 409 });
+    expect(error).toMatchObject({ statusCode: 409 });
   });
 
   it("rechaza monto cero con 400", () => {
     const error = capturar(() => calcularNuevoSaldo("50.00", "ingreso", "0"));
-    expect(error).toMatchObject({ status: 400 });
+    expect(error).toMatchObject({ statusCode: 400 });
   });
 
   it("rechaza monto negativo con 400", () => {
     const error = capturar(() => calcularNuevoSaldo("50.00", "ingreso", "-5"));
-    expect(error).toMatchObject({ status: 400 });
+    expect(error).toMatchObject({ statusCode: 400 });
   });
 
   it("rechaza un tipo invalido con 400", () => {
     const error = capturar(() => calcularNuevoSaldo("50.00", "transferencia", "10"));
-    expect(error).toMatchObject({ status: 400 });
+    expect(error).toMatchObject({ statusCode: 400 });
   });
 
   it("no pierde precision decimal", () => {

@@ -1,12 +1,9 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
+import { scopeUsuario } from "../../utils/scope.js";
+import { responderError } from "../../utils/manejarErrores.js";
 import { parsePagination } from "../../utils/pagination.js";
 import * as tarjetaService from "../services/tarjetaService.js";
 
-function responderError(res: Response, error: any): void {
-  const status = error.status || 500;
-  const mensaje = error.message || "Error interno del servidor";
-  res.status(status).json({ mensaje });
-}
 
 function parsearId(req: Request, res: Response): number | null {
   const idTarjeta = Number(req.params.id);
@@ -53,9 +50,6 @@ function parsearFiltros(req: Request): tarjetaService.FiltrosTarjeta {
   return filtros;
 }
 
-function scopeUsuario(req: Request): number | undefined {
-  return req.usuario!.rol === "admin" ? undefined : req.usuario!.id;
-}
 
 // GET /api/v1/tarjetas -> Listado paginado con búsqueda y filtros
 export async function listarTarjetas(req: Request, res: Response): Promise<void> {

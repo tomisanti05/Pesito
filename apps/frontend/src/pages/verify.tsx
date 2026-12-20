@@ -1,15 +1,24 @@
-import { useState, type FormEvent } from "react";
+﻿import { mensajeDeError } from "../utils/errores";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { reenviarCodigo, verificarEmail } from "../services/auth";
 import "./auth.css";
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 export default function Verify() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const temporizador = useRef<number | null>(null);
+
+  // Al verificar con exito se redirige al login despues de 1.5s;
+  // el temporizador se limpia si el usuario navega antes.
+  useEffect(() => {
+    return () => {
+      if (temporizador.current !== null) {
+        window.clearTimeout(temporizador.current);
+      }
+    };
+  }, []);
 
   const emailInicial = params.get("email") ?? "";
   const faltaEmail = emailInicial === "";
@@ -31,7 +40,7 @@ export default function Verify() {
     try {
       const resultado = await verificarEmail(email.trim(), codigo.trim());
       setExito(resultado.mensaje);
-      window.setTimeout(() => {
+      temporizador.current = window.setTimeout(() => {
         navigate("/login", { replace: true });
       }, 1500);
     } catch (err) {

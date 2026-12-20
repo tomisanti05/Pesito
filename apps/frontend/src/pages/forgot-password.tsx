@@ -1,11 +1,9 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { forgotPassword } from "../services/auth";
 import "./auth.css";
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");

@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import './subscripciones.css';
 import BotonesExportar from '../components/BotonesExportar';
@@ -32,9 +33,6 @@ function formatearMoneda(valor: number): string {
   return '$ ' + valor.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 }
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
-}
 
 function fechaProximoCobro(diaCobro: number, desde = new Date()): Date {
   let anio = desde.getFullYear();

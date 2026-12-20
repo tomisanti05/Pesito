@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
@@ -7,9 +8,6 @@ import "./auth.css";
 
 const MENSAJE_NO_VERIFICADO = "no está verificada";
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 export default function Login() {
   const { recargar } = useAuth();

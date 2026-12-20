@@ -1,8 +1,9 @@
-import { Decimal } from "decimal.js";
+﻿import { Decimal } from "decimal.js";
 import { Op, QueryTypes, type WhereOptions } from "sequelize";
 import sequelize from "../../config/database.js";
 import User from "../models/user.js";
 import Suscripcion from "../models/suscripcion.js";
+import { HttpError } from "../../utils/httpError.js";
 import type { PaginationParams } from "../../utils/pagination.js";
 
 export const CAMPOS_ORDEN_SUSCRIPCION = [
@@ -41,10 +42,8 @@ export interface FiltrosSuscripcion {
   activa?: boolean;
 }
 
-function errorHttp(mensaje: string, status: number): Error {
-  const err: any = new Error(mensaje);
-  err.status = status;
-  return err;
+function errorHttp(mensaje: string, status: number): HttpError {
+  return new HttpError(status, mensaje);
 }
 
 function validarId(valor: unknown, campo: string): number {

@@ -1,8 +1,9 @@
-import { Decimal } from 'decimal.js';
+﻿import { Decimal } from 'decimal.js';
 import { Op, type Transaction as SequelizeTransaction } from 'sequelize';
 import { Transaction } from '../models/transaction.js';
 import Billetera from '../models/billetera.js';
 import { aplicarMovimiento } from './billeteraService.js';
+import { HttpError } from '../../utils/httpError.js';
 import sequelize from '../../config/database.js';
 import { parsePagination } from '../../utils/pagination.js';
 
@@ -24,10 +25,8 @@ interface EditarTransaccionDTO {
   descripcion?: string;
 }
 
-function errorHttp(mensaje: string, status: number): Error {
-  const err: any = new Error(mensaje);
-  err.status = status;
-  return err;
+function errorHttp(mensaje: string, status: number): HttpError {
+  return new HttpError(status, mensaje);
 }
 
 function validarMonto(monto: string) {

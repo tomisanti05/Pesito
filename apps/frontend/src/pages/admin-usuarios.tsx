@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
@@ -8,9 +9,6 @@ import "./admin-usuarios.css";
 
 const LIMITE = 10;
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 function obtenerIniciales(nombre: string): string {
   return nombre

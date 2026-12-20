@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useEffect, useState } from 'react';
 import { apiGet } from '../services/api';
 import type { ListaPaginada, Suscripcion } from '../types/finanzas';
@@ -29,9 +30,6 @@ interface Evento {
   monto: number;
 }
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocurrio un error inesperado';
-}
 
 function diasDelMes(anio: number, mes: number): number {
   return new Date(anio, mes + 1, 0).getDate();

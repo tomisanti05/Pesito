@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../services/api';
 import type { Billetera, ListaPaginada, Transaccion } from '../types/finanzas';
@@ -33,9 +34,6 @@ function formularioVacio(idBilletera: number | undefined): Formulario {
   };
 }
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocurrio un error inesperado';
-}
 
 function Transacciones() {
   const [transacciones, setTransacciones] = useState<Transaccion[]>([]);

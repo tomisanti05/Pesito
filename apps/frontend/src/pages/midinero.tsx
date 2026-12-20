@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import './midinero.css';
@@ -48,9 +49,6 @@ function formatearMoneda(valor: number): string {
   return '$ ' + valor.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 }
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
-}
 
 function MiDinero() {
   const [billeteras, setBilleteras] = useState<Billetera[]>([]);

@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useState, useEffect, type FormEvent } from 'react';
 import { apiGet, apiPost, apiPatch, apiDelete } from '../services/api';
 import { serviciosDisponibles } from '../data/boletas';
@@ -15,9 +16,6 @@ const nombreBoleta = (tipo: string) => {
   return servicio ? 'Boleta de ' + servicio.nombre.toLowerCase() : 'Boleta';
 };
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Ocurrio un error inesperado';
-}
 
 function Facturacion() {
   const [boletas, setBoletas] = useState<Boleta[]>([]);

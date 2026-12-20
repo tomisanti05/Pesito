@@ -1,3 +1,4 @@
+﻿import { mensajeDeError } from "../utils/errores";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import "./tarjetas.css";
 import BotonesExportar from '../components/BotonesExportar';
@@ -43,9 +44,6 @@ function etiquetaTipo(tipo: TipoTarjeta): string {
   return TIPOS.find((item) => item.valor === tipo)?.etiqueta ?? "Otra";
 }
 
-function mensajeDeError(error: unknown): string {
-  return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
-}
 
 function formatearVencimiento(valor: string): string {
   const digitos = valor.replace(/\D/g, "").slice(0, 4);
